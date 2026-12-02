@@ -1,6 +1,7 @@
 import type { IncomingHttpHeaders } from 'node:http'
 import type { RequestHandler } from 'express'
 import type { OidcClientConfig } from '@/lib/oidc-clients'
+import { TURNSTILE_ORIGIN } from './turnstile'
 
 /** True when the request's `Host` header names the login origin's host. */
 export function isLoginHost(headers: IncomingHttpHeaders, loginOrigin: string) {
@@ -41,9 +42,20 @@ export function formTargetsOf(clients: OidcClientConfig[]) {
 }
 
 /** Headers for every response on the login host. */
-export function securityHeaders(formTargets: string[]): RequestHandler {
+export function securityHeaders(
+    formTargets: string[],
+    options: { turnstile?: boolean } = {}
+): RequestHandler {
+    // Turnstile loads its script from Cloudflare and solves in a Cloudflare frame.
+    const turnstile = options.turnstile
+        ? [
+              `script-src 'self' ${TURNSTILE_ORIGIN}`,
+              `frame-src ${TURNSTILE_ORIGIN}`
+          ]
+        : []
     const csp = [
         "default-src 'self'",
+        ...turnstile,
         "base-uri 'none'",
         "object-src 'none'",
         "frame-ancestors 'none'",

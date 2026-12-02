@@ -22,6 +22,7 @@ import {
     loginHostGate,
     unavailableLoginHost
 } from '@/login/router'
+import { turnstileConfig } from '@/login/turnstile'
 import { createLocalPhotoRouter } from '@/marketplace/local-photo-storage'
 import { createMarketplacePhotoRouter } from '@/marketplace/photo-router'
 import { marketplaceRuntime } from '@/marketplace/runtime'
@@ -95,7 +96,8 @@ if (loginOrigin) {
                       actions: accountRuntime.actions,
                       limited: accountRuntime.limited,
                       clients,
-                      loginOrigin
+                      loginOrigin,
+                      turnstile: turnstileConfig(process.env, loginOrigin)
                   })
                 : unavailableLoginHost(loginOrigin)
         )

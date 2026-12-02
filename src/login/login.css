@@ -229,6 +229,11 @@ input:focus {
     color: var(--label);
 }
 
+/* Turnstile widget: keeps its space while it loads, so the button does not jump. */
+.cf-turnstile {
+    min-height: 65px;
+}
+
 button {
     font: inherit;
     font-weight: 600;
