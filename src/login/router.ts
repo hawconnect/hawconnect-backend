@@ -43,6 +43,12 @@ import {
     isLoginHost,
     securityHeaders
 } from './security'
+import {
+    TOKEN_FIELD,
+    TURNSTILE_ACTIONS,
+    type TurnstileConfig,
+    verifyTurnstile
+} from './turnstile'
 
 export interface LoginDeps {
     auth: AccountAuthService['auth']
@@ -50,6 +56,10 @@ export interface LoginDeps {
     limited: AccountAuthService['limited']
     clients: OidcClientConfig[]
     loginOrigin: string
+    /** Bot check on the public form posts; absent turns it off. */
+    turnstile?: TurnstileConfig
+    /** Siteverify transport, replaced in tests. */
+    fetch?: typeof fetch
 }
 
 /**
@@ -266,6 +276,7 @@ export function createLoginRouter(deps: LoginDeps): express.Router {
             service: carried ? flow.service : DEFAULT_SERVICE,
             flow: carried ? flow.query : '',
             stylesheet,
+            turnstileSiteKey: deps.turnstile?.siteKey,
             theme: themeOf(req.headers.cookie),
             current: currentOf(req, carried ? flow.query : '')
         } satisfies PageContext
@@ -348,7 +359,35 @@ export function createLoginRouter(deps: LoginDeps): express.Router {
             extended: false,
             limit: '16kb',
             parameterLimit: 20
-        })
+        }),
+        // Turnstile runs before the form's own handler, which stays unchanged.
+        async (req, res, next) => {
+            const action = TURNSTILE_ACTIONS[req.path]
+            if (!deps.turnstile || !action) return next()
+            const passed = await verifyTurnstile(
+                deps.turnstile,
+                (req.body as Record<string, unknown> | undefined)?.[
+                    TOKEN_FIELD
+                ],
+                action,
+                req.ip,
+                deps.fetch
+            )
+            if (passed) return next()
+            const ctx = contextOf(req)
+            send(
+                res,
+                403,
+                noticePage(
+                    ctx,
+                    ctx.copy.errorTitle,
+                    ctx.copy.humanCheckFailed,
+                    {
+                        backToSignIn: true
+                    }
+                )
+            )
+        }
     )
 
     router.get('/sign-in', async (req, res) => {
@@ -964,7 +1003,11 @@ export function createLoginHost(deps: LoginDeps): express.Router {
         limit: '16kb',
         parameterLimit: 20
     })
-    host.use(securityHeaders(formTargetsOf(deps.clients)))
+    host.use(
+        securityHeaders(formTargetsOf(deps.clients), {
+            turnstile: Boolean(deps.turnstile)
+        })
+    )
     host.get('/language', languageRoute(deps.loginOrigin.startsWith('https:')))
     host.get('/theme', themeRoute(deps.loginOrigin.startsWith('https:')))
     // End-session is ours: the same request goes to /sign-out (HAWConnect page,

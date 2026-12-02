@@ -79,6 +79,8 @@ const de = {
         'Diese App ist nicht registriert. Öffne die Anmeldung erneut aus der App, die du verwenden möchtest.',
     flowFailed:
         'Die Anmeldung konnte nicht fortgesetzt werden. Öffne sie erneut aus der App, die du verwenden möchtest.',
+    humanCheckFailed:
+        'Die Sicherheitsprüfung ist fehlgeschlagen. Geh zurück, warte, bis die Prüfung abgeschlossen ist, und versuch es noch einmal.',
     consentUnavailable:
         'Diese App darf nicht auf dein HAWConnect-Konto zugreifen.',
     notFound: 'Diese Seite gibt es nicht.',
@@ -167,6 +169,8 @@ const en: Copy = {
         'This app is not registered. Start signing in again from the app you want to use.',
     flowFailed:
         'Signing in could not continue. Start again from the app you want to use.',
+    humanCheckFailed:
+        'The security check did not pass. Go back, wait until the check is complete and try again.',
     consentUnavailable: 'This app may not access your HAWConnect account.',
     notFound: 'This page does not exist.',
     agreeBefore: 'By continuing, you agree to our ',

@@ -1,5 +1,6 @@
 import { MAX_PASSWORD, MIN_PASSWORD } from '@/lib/account-actions'
 import { type Copy, fill, type Language, type Theme } from './copy'
+import { TURNSTILE_ACTIONS, TURNSTILE_SCRIPT } from './turnstile'
 
 /** Markup that is already safe: produced by `html` itself, never from input. */
 export class Html {
@@ -48,6 +49,8 @@ export interface PageContext {
     current?: string
     /** The theme chosen with the toggle; absent follows the device. */
     theme?: Theme
+    /** Turnstile site key; absent leaves the bot check off. */
+    turnstileSiteKey?: string
 }
 export type Message = { kind: 'error' | 'notice'; text: string } | undefined
 
@@ -139,6 +142,7 @@ function layout(
 <meta name="referrer" content="same-origin">
 <title>${title} · HAWConnect</title>
 <link rel="stylesheet" href="${ctx.stylesheet}">
+${content.value.includes('class="cf-turnstile"') ? html`<script src="${TURNSTILE_SCRIPT}" async defer></script>` : ''}
 </head>
 <body>
 <main class="card">
@@ -153,6 +157,12 @@ ${options.controls ? controls(ctx) : ''}
 </html>
 `.value
 }
+
+/** The Turnstile widget for one form; its token is posted as `cf-turnstile-response`. */
+const turnstile = (ctx: PageContext, action: string) =>
+    ctx.turnstileSiteKey
+        ? html`<div class="cf-turnstile" data-sitekey="${ctx.turnstileSiteKey}" data-action="${action}" data-language="${ctx.lang}" data-theme="${ctx.theme ?? 'auto'}" data-size="flexible"></div>`
+        : ''
 
 const flowField = (ctx: PageContext) =>
     ctx.flow
@@ -185,6 +195,7 @@ export function signInPage(
 ${flowField(ctx)}
 ${emailInput(ctx, options.email)}
 ${passwordInput(copy.password, 'password', 'current-password')}
+${turnstile(ctx, TURNSTILE_ACTIONS['/sign-in'])}
 <button type="submit">${copy.signIn}</button>
 </form>
 <p class="links"><a href="${link(ctx, '/forgot-password')}">${copy.forgotPassword}</a></p>
@@ -207,6 +218,7 @@ ${flowField(ctx)}
 ${emailInput(ctx, options.email)}
 ${passwordInput(copy.password, 'password', 'new-password', fill(copy.passwordHint, { min: MIN_PASSWORD }))}
 ${passwordInput(copy.confirmPassword, 'confirm', 'new-password')}
+${turnstile(ctx, TURNSTILE_ACTIONS['/create-account'])}
 <button type="submit">${copy.createAccount}</button>
 </form>
 <p class="links">${copy.haveAccount} <a href="${link(ctx, '/sign-in')}">${copy.signIn}</a></p>`,
@@ -234,6 +246,7 @@ export function checkEmailPage(
 ${flowField(ctx)}
 ${email}
 <label>${copy.code}<input type="text" name="code" class="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></label>
+${turnstile(ctx, TURNSTILE_ACTIONS['/verify-code'])}
 <button type="submit">${copy.confirmCode}</button>
 </form>
 ${
@@ -241,6 +254,7 @@ ${
         ? html`<form method="post" action="/check-email">
 ${flowField(ctx)}
 <input type="hidden" name="email" value="${options.email}">
+${turnstile(ctx, TURNSTILE_ACTIONS['/check-email'])}
 <button type="submit" class="secondary">${copy.resendConfirmation}</button>
 </form>`
         : ''
@@ -284,6 +298,7 @@ export function forgotPasswordPage(
 <form method="post" action="/forgot-password">
 ${flowField(ctx)}
 ${emailInput(ctx, options.email)}
+${turnstile(ctx, TURNSTILE_ACTIONS['/forgot-password'])}
 <button type="submit">${copy.sendResetLink}</button>
 </form>
 <p class="links">${copy.rememberPassword} <a href="${link(ctx, '/sign-in')}">${copy.signIn}</a></p>`,
