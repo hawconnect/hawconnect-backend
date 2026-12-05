@@ -27,8 +27,22 @@ const preferences: Record<string, (v: unknown) => boolean> = {
     language: (v) => typeof v === 'string' && ['de', 'en'].includes(v),
     theme: (v) =>
         typeof v === 'string' && ['auto', 'light', 'dark'].includes(v),
+    // Must match the app's `themeColors` (src/styles/theme-colors.ts).
     themeColor: (v) =>
-        typeof v === 'string' && ['blue', 'green', 'purple'].includes(v),
+        typeof v === 'string' &&
+        [
+            'default',
+            'blue',
+            'cyan',
+            'green',
+            'lime',
+            'yellow',
+            'orange',
+            'pink',
+            'magenta',
+            'mono',
+            'purple'
+        ].includes(v),
     autoShowNextDay: (v) => typeof v === 'boolean',
     autoShowNextDayTimeMinutes: (v) =>
         Number.isInteger(v) && Number(v) >= 0 && Number(v) < 1440,
