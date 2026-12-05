@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/hawconnect/hawconnect-backend/compare/v0.2.0...v0.2.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **sync:** accept supported accent colours ([859353e](https://github.com/hawconnect/hawconnect-backend/commit/859353ea3702f044da22f45ea5c380dd006ed1c1))
+
 ## [0.2.0](https://github.com/hawconnect/hawconnect-backend/compare/v0.1.0...v0.2.0) (2026-12-03)
 
 
