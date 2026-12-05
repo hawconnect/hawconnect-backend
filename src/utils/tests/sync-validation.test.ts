@@ -20,6 +20,33 @@ describe('sync preference validation', () => {
     test('accepts supported string preferences', () => {
         expect(validateSyncOperations(operation('de'))[0]?.payload).toBe('de')
     })
+    test('accepts supported accent colours', () => {
+        for (const color of [
+            'default',
+            'blue',
+            'cyan',
+            'green',
+            'lime',
+            'yellow',
+            'orange',
+            'pink',
+            'magenta',
+            'mono',
+            'purple'
+        ])
+            expect(
+                validateSyncOperations([
+                    { ...operation(color)[0], entityId: 'themeColor' }
+                ])[0]?.payload
+            ).toBe(color)
+    })
+    test('rejects an unknown accent colour', () => {
+        expect(() =>
+            validateSyncOperations([
+                { ...operation('rainbow')[0], entityId: 'themeColor' }
+            ])
+        ).toThrow('InvalidSyncPayload')
+    })
 })
 test('accepts a calendar whose duplicate event versions are deduplicated by the app', () => {
     const event =
